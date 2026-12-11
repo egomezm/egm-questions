@@ -1,6 +1,6 @@
 # Questions
 
-A minimal, front-end-only React + TypeScript app that serves random discussion questions. Built into a static bundle and hosted on GitHub Pages at `/egm-questions/`. No backend, accounts, analytics or long-term storage.
+A minimal, front-end-only React + TypeScript app that serves random discussion questions. Built into a static bundle and hosted on GitHub Pages at https://questions.egmzone.com/ (also works under `/egm-questions/`, since asset paths are relative). No backend, accounts, analytics or long-term storage.
 
 ## Features
 

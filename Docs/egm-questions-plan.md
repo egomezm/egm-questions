@@ -2,7 +2,7 @@
 
 ## Overview
 
-"Questions" is a personal, front-end-only React app that shows random discussion questions from a local JSON file. It is built to a static bundle and hosted on GitHub Pages under `/egm-questions/`. There is no backend, no accounts, no analytics and no long-term persistence.
+"Questions" is a personal, front-end-only React app that shows random discussion questions from a local JSON file. It is built to a static bundle and hosted on GitHub Pages at https://questions.egmzone.com/ (relative asset paths, so it also works under `/egm-questions/`). There is no backend, no accounts, no analytics and no long-term persistence.
 
 ## Stack
 
@@ -22,7 +22,7 @@
 
 ## Conventions
 
-- Version: Major.Minor.Patch in `package.json`, shown in the footer (current: 0.2.0)
+- Version: Major.Minor.Patch in `package.json`, shown in the footer (current: 0.2.1)
 - Data lives in `public/questions.json` so it is easy to edit or replace
 
 ## Structure

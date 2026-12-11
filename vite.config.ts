@@ -8,7 +8,7 @@ const pkg = JSON.parse(readFileSync('./package.json', 'utf-8')) as {
 }
 
 export default defineConfig({
-  base: '/egm-questions/',
+  base: './',
   plugins: [react()],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   test: {
