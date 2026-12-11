@@ -1,0 +1,19 @@
+.form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.form input {
+  flex: 1;
+  padding: 0.4rem;
+}
+
+.list {
+  padding-left: 1.2rem;
+}
+
+.error {
+  color: #b00020;
+}
