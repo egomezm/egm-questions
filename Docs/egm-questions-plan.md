@@ -2,31 +2,31 @@
 
 ## Overview
 
-Personal React app for managing questions, served as a static bundle on GitHub Pages under `/egm-questions/`. All persistence goes through client-side `fetch` calls to an external API (base URL TBD, no auth, CORS to be confirmed).
+"Questions" is a personal, front-end-only React app that shows random discussion questions from a local JSON file. It is built to a static bundle and hosted on GitHub Pages under `/egm-questions/`. There is no backend, no accounts, no analytics and no long-term persistence.
 
 ## Stack
 
 - Vite + React + TypeScript, npm, Node 20
-- React Router (hash routing)
-- Plain `fetch` with a typed client (`src/api`)
-- React state/context, CSS modules
+- React state only (custom hook `useQuestionSession`), CSS modules, no UI library
 - ESLint + Prettier, Vitest + Testing Library
 - GitHub Actions: format check, lint, test, build, deploy to Pages
 
+## Behavior
+
+- Questions load from `public/questions.json` via `fetch` at runtime; keys are normalized case-insensitively (`Id`/`id`, `Question`/`question`), invalid rows and duplicate ids are skipped
+- Categories: list with counts, search, multi-select; empty selection means all
+- Drawing: random among unused questions in the selected pool
+- Session tracking: used ids, selected categories and the current question are kept in `sessionStorage` (session only)
+- When the pool is exhausted the UI says so and offers "Start over" (clears used ids for that filter only); "Reset used questions" clears everything
+- Load failure shows a friendly error with retry
+
 ## Conventions
 
-- Version: Major.Minor.Patch in `package.json`, shown in the footer (current: 0.1.0)
-- Database tables (owned by the backend) use the `questions_` prefix
-- `.env.example` keys stay empty
+- Version: Major.Minor.Patch in `package.json`, shown in the footer (current: 0.2.0)
+- Data lives in `public/questions.json` so it is easy to edit or replace
 
 ## Structure
 
-- `src/api`: fetch client and typed endpoints
-- `src/features/questions`: questions list/add page
-- `src/components`: layout and footer
-
-## Open items
-
-- API base URLs per environment (dev/qa/prod)
-- CORS status and auth needs of the backend
-- Real purpose and data model for questions
+- `src/lib`: data loading/normalization, draw logic, session storage, `useQuestionSession`
+- `src/components`: `CategoryPicker` (modal dialog)
+- `src/App.tsx`: layout and question card

@@ -1,0 +1,50 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import App from './App'
+
+const data = [
+  { Id: 1, Question: 'Is a hot dog a sandwich?', category: 'food' },
+  { Id: 2, Question: 'Is water wet?', category: 'food' },
+  { Id: 3, Question: 'Is space silent?', category: 'space' },
+]
+
+beforeEach(() => sessionStorage.clear())
+afterEach(() => vi.unstubAllGlobals())
+
+describe('App', () => {
+  it('shows a friendly error when the JSON fails to load', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('', { status: 404 }))),
+    )
+    render(<App />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('couldn’t load')
+  })
+
+  it('walks through every question once, then offers to start over', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify(data)))),
+    )
+    render(<App />)
+    await screen.findByText(/3 left|2 of 3 left/)
+    const seen = new Set<string>()
+    const grab = () => {
+      const text = data.find((d) => screen.queryByText(d.Question))?.Question
+      expect(text).toBeDefined()
+      seen.add(text!)
+    }
+    grab()
+    await userEvent.click(screen.getByRole('button', { name: /next question/i }))
+    grab()
+    await userEvent.click(screen.getByRole('button', { name: /next question/i }))
+    grab()
+    expect(seen.size).toBe(3)
+    expect(await screen.findByRole('button', { name: 'Start over' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(/last unseen/i)
+    await waitFor(() =>
+      expect(JSON.parse(sessionStorage.getItem('questions:session')!).used).toHaveLength(3),
+    )
+  })
+})
