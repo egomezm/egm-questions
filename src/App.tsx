@@ -12,19 +12,20 @@ export default function App() {
   const currentId = s.current?.id
   useEffect(() => setRevealed(false), [currentId])
 
-  const { status, exhausted, next, restartFilter } = s
+  const { status, exhausted, next, previous, restartFilter } = s
   useEffect(() => {
     if (status !== 'ready' || pickerOpen) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'n') return
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'n') return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       e.preventDefault()
-      if (exhausted) restartFilter()
+      if (e.key === 'ArrowLeft') previous()
+      else if (exhausted) restartFilter()
       else next()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [status, pickerOpen, exhausted, next, restartFilter])
+  }, [status, pickerOpen, exhausted, next, previous, restartFilter])
 
   const scope =
     s.selected.size === 0
@@ -80,10 +81,17 @@ export default function App() {
               </span>
             </div>
 
-            <div className={styles.card}>
+            <div className={`${styles.card} ${s.reviewing ? styles.seen : ''}`}>
               {s.current ? (
                 <article key={s.current.id} className={styles.question}>
-                  <span className={styles.chip}>{categoryLabel(s.current.category)}</span>
+                  <div className={styles.tags}>
+                    <span className={styles.chip}>{categoryLabel(s.current.category)}</span>
+                    {s.reviewing && (
+                      <span className={styles.seenTag} role="status">
+                        ✓ Already seen
+                      </span>
+                    )}
+                  </div>
                   <p className={styles.text}>{s.current.question}</p>
                   {s.current.answer &&
                     (revealed ? (
@@ -115,13 +123,21 @@ export default function App() {
             </div>
 
             <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={s.previous}
+                disabled={!s.canGoBack}
+              >
+                <span aria-hidden="true">←</span> Previous
+              </button>
               {exhausted ? (
                 <button type="button" className={styles.primary} onClick={s.restartFilter}>
                   Start over
                 </button>
               ) : (
                 <button type="button" className={styles.primary} onClick={s.next}>
-                  Next question <kbd aria-hidden="true">→</kbd>
+                  {s.reviewing ? 'Next' : 'Next question'} <kbd aria-hidden="true">→</kbd>
                 </button>
               )}
               <button

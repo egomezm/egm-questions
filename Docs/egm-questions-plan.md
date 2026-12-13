@@ -18,11 +18,12 @@
 - Drawing: random among unused questions in the selected pool
 - Session tracking: used ids, selected categories and the current question are kept in `sessionStorage` (session only)
 - When the pool is exhausted the UI says so and offers "Start over" (clears used ids for that filter only); "Reset used questions" clears everything
+- Previous/Next walk back through the session's shown questions (kept in `sessionStorage`); a revisited question is styled differently (dashed card, "Already seen" tag, muted italic text)
 - Load failure shows a friendly error with retry
 
 ## Conventions
 
-- Version: Major.Minor.Patch in `package.json`, shown in the footer (current: 0.2.1)
+- Version: Major.Minor.Patch in `package.json`, shown in the footer (current: 0.3.0)
 - Data lives in `public/questions.json` so it is easy to edit or replace
 
 ## Structure

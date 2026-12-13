@@ -290,3 +290,41 @@
     transform: none;
   }
 }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.seenTag {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-2) 16%, transparent);
+  color: var(--accent-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.seen {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
+  background: color-mix(in srgb, var(--surface) 82%, var(--accent-2) 4%);
+}
+
+.seen .text {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.seen::before {
+  color: var(--accent-2);
+}
+
+.secondary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

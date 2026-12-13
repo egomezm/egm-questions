@@ -4,10 +4,11 @@ const KEY = 'questions:session'
 export interface SessionState {
   used: string[]
   selected: string[]
-  current: string | null
+  history: string[]
+  cursor: number
 }
 
-const empty = (): SessionState => ({ used: [], selected: [], current: null })
+const empty = (): SessionState => ({ used: [], selected: [], history: [], cursor: 0 })
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
@@ -20,7 +21,8 @@ export function readSession(): SessionState {
     return {
       used: strings(data.used),
       selected: strings(data.selected),
-      current: typeof data.current === 'string' ? data.current : null,
+      history: strings(data.history),
+      cursor: typeof data.cursor === 'number' ? data.cursor : 0,
     }
   } catch {
     return empty()

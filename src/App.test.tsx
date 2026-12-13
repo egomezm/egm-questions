@@ -47,4 +47,25 @@ describe('App', () => {
       expect(JSON.parse(sessionStorage.getItem('questions:session')!).used).toHaveLength(3),
     )
   })
+
+  it('lets you go back to a seen question, marks it, and returns to the newest', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify(data)))),
+    )
+    render(<App />)
+    const shown = () => data.find((d) => screen.queryByText(d.Question))?.Question
+    await screen.findByText(/left/)
+    const first = shown()
+    expect(screen.getByRole('button', { name: /previous/i })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: /next question/i }))
+    const second = shown()
+    expect(second).not.toBe(first)
+    await userEvent.click(screen.getByRole('button', { name: /previous/i }))
+    expect(shown()).toBe(first)
+    expect(screen.getByText(/already seen/i)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /^next/i }))
+    expect(shown()).toBe(second)
+    expect(screen.queryByText(/already seen/i)).not.toBeInTheDocument()
+  })
 })

@@ -8,7 +8,7 @@ A minimal, front-end-only React + TypeScript app that serves random discussion q
 - Browse and multi-select categories, with counts and search
 - Random question from the selected categories (or everything), preferring unseen ones
 - Session tracking in `sessionStorage` (cleared when the tab closes); when a filter is exhausted the app says so and offers **Start over**
-- Controls: Next question (also `→` or `n`), Change category, Reset used questions
+- Controls: Previous (`←`; revisited questions get a dashed card and an "Already seen" tag), Next question (also `→` or `n`), Change category, Reset used questions
 - Current category and "N of M left" indicator, light/dark theme, mobile-friendly, graceful load-error screen
 
 ## questions.json format
