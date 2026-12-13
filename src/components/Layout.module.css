@@ -42,16 +42,22 @@
   gap: 0.25rem;
 }
 
-.nav a {
+.nav a,
+.nav button {
   padding: 0.5rem 0.9rem;
   border-radius: 999px;
   color: var(--ink-soft);
   font-size: 0.95rem;
   font-weight: 500;
   text-decoration: none;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .nav a:hover,
+.nav button:hover,
 .nav a[aria-current='page'] {
   color: var(--ink);
   background: var(--chip);

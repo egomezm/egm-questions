@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import Layout from '../components/Layout'
 import { categoryLabel, slugify } from '../lib/questions'
 import Link from '../components/Link'
@@ -38,6 +38,25 @@ export default function Questions() {
     return () => window.removeEventListener('keydown', onKey)
   }, [status, exhausted, next, previous, restartFilter])
 
+  // Native touch events (no library): a mostly-horizontal flick swipes between questions.
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const onTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0]
+    touch.current = { x: t.clientX, y: t.clientY }
+  }
+  const onTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    const start = touch.current
+    touch.current = null
+    if (!start || status !== 'ready') return
+    const t = e.changedTouches[0]
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    if (dx > 0) previous()
+    else if (exhausted) restartFilter()
+    else next()
+  }
+
   const scope =
     s.selected.size === 0
       ? 'All categories'
@@ -47,7 +66,7 @@ export default function Questions() {
   const progress = s.total === 0 ? 0 : (s.usedCount / s.total) * 100
 
   return (
-    <Layout active="questions">
+    <Layout active="questions" onReset={s.status === 'ready' ? s.resetAll : undefined}>
       <main className={styles.main}>
         {s.status === 'loading' && (
           <p className={styles.status} role="status">
@@ -84,7 +103,11 @@ export default function Questions() {
               </span>
             </div>
 
-            <div className={`${styles.card} ${s.reviewing ? styles.seen : ''}`}>
+            <div
+              className={`${styles.card} ${s.reviewing ? styles.seen : ''}`}
+              onTouchStart={onTouchStart}
+              onTouchEnd={onTouchEnd}
+            >
               {s.current ? (
                 <article key={s.current.id} className={styles.question}>
                   <div className={styles.tags}>
@@ -143,12 +166,6 @@ export default function Questions() {
                   {s.reviewing ? 'Next' : 'Next question'} <kbd aria-hidden="true">→</kbd>
                 </button>
               )}
-              <Link href="/categories" className={styles.secondary}>
-                Change category
-              </Link>
-              <button type="button" className={styles.ghost} onClick={s.resetAll}>
-                Reset used questions
-              </button>
             </div>
           </>
         )}

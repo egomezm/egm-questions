@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import Layout from '../components/Layout'
 import { categoryLabel, slugify } from '../lib/questions'
-import Link from '../components/Link'
 import { questionsUrl } from '../lib/urls'
 import { useQuestionBank } from '../lib/useQuestionBank'
 import styles from './Categories.module.css'
@@ -33,7 +32,7 @@ export default function Categories() {
   )
 
   return (
-    <Layout active="categories">
+    <Layout active="categories" askHref={href}>
       <main className={styles.main}>
         <div className={styles.intro}>
           <h1 className={styles.title}>Categories</h1>
@@ -65,6 +64,21 @@ export default function Categories() {
         )}
 
         {questions && (
+          <p className={styles.selection} aria-live="polite">
+            {chosen.size === 0 ? 'All categories' : `${chosen.size} selected`} ·{' '}
+            {total.toLocaleString()} questions
+            {chosen.size > 0 && (
+              <>
+                {' '}
+                <button type="button" className={styles.link} onClick={() => setChosen(new Set())}>
+                  Clear
+                </button>
+              </>
+            )}
+          </p>
+        )}
+
+        {questions && (
           <ul className={styles.grid}>
             {visible.map((c) => (
               <li key={c.name}>
@@ -83,23 +97,6 @@ export default function Categories() {
           </ul>
         )}
       </main>
-
-      {questions && (
-        <div className={styles.bar}>
-          <button
-            type="button"
-            className={styles.link}
-            onClick={() => setChosen(new Set())}
-            disabled={chosen.size === 0}
-          >
-            Clear
-          </button>
-          <Link href={href} className={styles.go}>
-            Ask me from {chosen.size === 0 ? 'all categories' : `${chosen.size} selected`} ·{' '}
-            {total.toLocaleString()} <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      )}
     </Layout>
   )
 }

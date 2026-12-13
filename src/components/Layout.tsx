@@ -6,9 +6,11 @@ import styles from './Layout.module.css'
 interface Props {
   active: 'home' | 'categories' | 'questions'
   children: ReactNode
+  onReset?: () => void
+  askHref?: string
 }
 
-export default function Layout({ active, children }: Props) {
+export default function Layout({ active, children, onReset, askHref = '/questions' }: Props) {
   const current = (name: Props['active']) => (active === name ? 'page' : undefined)
   return (
     <div className={styles.page}>
@@ -21,7 +23,12 @@ export default function Layout({ active, children }: Props) {
           <Link href="/categories" aria-current={current('categories')}>
             Categories
           </Link>
-          <Link href="/questions" aria-current={current('questions')} className={styles.cta}>
+          {onReset && (
+            <button type="button" onClick={onReset}>
+              Reset
+            </button>
+          )}
+          <Link href={askHref} aria-current={current('questions')} className={styles.cta}>
             Ask
           </Link>
         </nav>

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -93,10 +93,25 @@ describe('App', () => {
     open('/categories')
     render(<App />)
     await userEvent.click(await screen.findByRole('button', { name: /space/i }))
-    expect(screen.getByRole('link', { name: /1 selected/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ask' })).toHaveAttribute(
       'href',
       '/questions?category=space',
     )
+  })
+
+  it('swipes between questions and resets from the header', async () => {
+    stubData()
+    open('/questions?category=food&id=2')
+    render(<App />)
+    const text = await screen.findByText('Is water wet?')
+    const card = text.closest('div') as HTMLElement
+    fireEvent.touchStart(card, { touches: [{ clientX: 200, clientY: 100 }] })
+    fireEvent.touchEnd(card, { changedTouches: [{ clientX: 80, clientY: 105 }] })
+    await waitFor(() => expect(window.location.search).toBe('?category=food&id=1'))
+    fireEvent.touchStart(card, { touches: [{ clientX: 80, clientY: 100 }] })
+    fireEvent.touchEnd(card, { changedTouches: [{ clientX: 220, clientY: 100 }] })
+    await waitFor(() => expect(window.location.search).toBe('?category=food&id=2'))
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument()
   })
 
   it('opens the linked question and keeps the URL in sync', async () => {
