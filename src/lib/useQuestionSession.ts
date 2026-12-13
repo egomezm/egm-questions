@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { draw, poolFor } from './draw'
-import { listCategories, loadQuestions } from './questions'
+import { listCategories, loadQuestions, slugify } from './questions'
 import { readSession, writeSession } from './session'
 import type { Question } from './types'
 
@@ -8,7 +8,12 @@ const MAX_HISTORY = 500
 
 type Status = 'loading' | 'error' | 'ready'
 
-export function useQuestionSession() {
+export interface InitialView {
+  categories: string[] // category slugs from the URL
+  id: string | null
+}
+
+export function useQuestionSession(initial: InitialView) {
   const [status, setStatus] = useState<Status>('loading')
   const [error, setError] = useState('')
   const [questions, setQuestions] = useState<Question[]>([])
@@ -27,21 +32,40 @@ export function useQuestionSession() {
         const ids = new Set(loaded.map((q) => q.id))
         const categories = new Set(loaded.map((q) => q.category))
         const saved = readSession()
-        const sel = new Set(saved.selected.filter((c) => categories.has(c)))
+        const wanted = new Set(initial.categories)
+        const sel = new Set([...categories].filter((name) => wanted.has(slugify(name))))
         const usedIds = new Set(saved.used.filter((id) => ids.has(id)))
         const hist = saved.history.filter((id) => ids.has(id)).slice(-MAX_HISTORY)
-        if (hist.length === 0) {
-          const first = draw(loaded, sel, usedIds).next
-          if (first) {
-            hist.push(first.id)
-            usedIds.add(first.id)
+        let cur = Math.min(Math.max(saved.cursor, 0), Math.max(hist.length - 1, 0))
+
+        const linked = initial.id ? loaded.find((q) => q.id === initial.id) : undefined
+        if (linked) {
+          if (sel.size > 0 && !sel.has(linked.category)) {
+            sel.clear()
+            sel.add(linked.category)
+          }
+          if (hist[cur] !== linked.id) {
+            hist.push(linked.id)
+            cur = hist.length - 1
+          }
+          usedIds.add(linked.id)
+        } else {
+          const here = loaded.find((q) => q.id === hist[cur])
+          const keep = here && (sel.size === 0 || sel.has(here.category))
+          if (!keep) {
+            const first = draw(loaded, sel, usedIds).next
+            if (first) {
+              hist.push(first.id)
+              cur = hist.length - 1
+              usedIds.add(first.id)
+            }
           }
         }
         setQuestions(loaded)
         setSelected(sel)
         setUsed(usedIds)
         setHistory(hist)
-        setCursor(Math.min(Math.max(saved.cursor, 0), Math.max(hist.length - 1, 0)))
+        setCursor(cur)
         setStatus('ready')
       })
       .catch((e: unknown) => {
@@ -52,12 +76,14 @@ export function useQuestionSession() {
     return () => {
       cancelled = true
     }
+    // `initial` is read once per visit; later URL updates come from this hook itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey])
 
   useEffect(() => {
     if (status !== 'ready') return
-    writeSession({ used: [...used], selected: [...selected], history, cursor })
-  }, [status, used, selected, history, cursor])
+    writeSession({ used: [...used], history, cursor })
+  }, [status, used, history, cursor])
 
   const categories = useMemo(() => listCategories(questions), [questions])
   const pool = useMemo(() => poolFor(questions, selected), [questions, selected])
@@ -89,8 +115,6 @@ export function useQuestionSession() {
 
   const previous = useCallback(() => setCursor((c) => Math.max(0, c - 1)), [])
 
-  const changeCategories = useCallback((sel: ReadonlySet<string>) => show(sel, used), [show, used])
-
   // Clears used questions for the current filter only.
   const restartFilter = useCallback(() => {
     const poolIds = new Set(pool.map((q) => q.id))
@@ -118,7 +142,6 @@ export function useQuestionSession() {
     usedCount: pool.length - remaining,
     exhausted,
     next,
-    changeCategories,
     restartFilter,
     resetAll,
   }

@@ -2,19 +2,19 @@
   --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --font-ui: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --ink: #1d1a2f;
-  --ink-soft: #64607a;
-  --line: rgb(40 30 90 / 0.12);
+  --ink: #10203a;
+  --ink-soft: #55627a;
+  --line: rgb(16 40 90 / 0.14);
   --surface: rgb(255 255 255 / 0.72);
   --surface-solid: #fffdfb;
-  --chip: rgb(80 60 160 / 0.07);
-  --chip-hover: rgb(80 60 160 / 0.13);
-  --accent: #5b45d6;
+  --chip: rgb(11 78 162 / 0.07);
+  --chip-hover: rgb(11 78 162 / 0.13);
+  --accent: #0b4ea2;
   --accent-ink: #fff;
-  --accent-2: #e0527f;
-  --bg-1: #f6f2ff;
-  --bg-2: #ffeef2;
-  --shadow-lg: 0 30px 60px -24px rgb(60 40 140 / 0.35);
+  --accent-2: #a8760c;
+  --bg-1: #f1f6fd;
+  --bg-2: #fbf5e6;
+  --shadow-lg: 0 30px 60px -24px rgb(10 40 110 / 0.3);
 
   color-scheme: light dark;
   font-family: var(--font-ui);
@@ -24,18 +24,18 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink: #f1eeff;
-    --ink-soft: #a7a2c4;
+    --ink: #eef3ff;
+    --ink-soft: #9fb0cf;
     --line: rgb(255 255 255 / 0.1);
-    --surface: rgb(32 28 56 / 0.7);
-    --surface-solid: #1c1830;
+    --surface: rgb(22 32 58 / 0.7);
+    --surface-solid: #141c33;
     --chip: rgb(255 255 255 / 0.07);
     --chip-hover: rgb(255 255 255 / 0.13);
-    --accent: #8d7bff;
-    --accent-ink: #120d2c;
-    --accent-2: #ff7da3;
-    --bg-1: #120f24;
-    --bg-2: #1d1030;
+    --accent: #6fa3ff;
+    --accent-ink: #08142e;
+    --accent-2: #e6b04a;
+    --bg-1: #0c1224;
+    --bg-2: #1a1608;
     --shadow-lg: 0 30px 60px -24px rgb(0 0 0 / 0.7);
   }
 }
@@ -48,8 +48,8 @@ body {
   margin: 0;
   min-height: 100dvh;
   background:
-    radial-gradient(60rem 40rem at 10% -10%, rgb(139 120 255 / 0.28), transparent 60%),
-    radial-gradient(50rem 36rem at 110% 110%, rgb(255 125 163 / 0.22), transparent 60%),
+    radial-gradient(60rem 40rem at 10% -10%, rgb(60 120 230 / 0.26), transparent 60%),
+    radial-gradient(50rem 36rem at 110% 110%, rgb(214 160 50 / 0.2), transparent 60%),
     linear-gradient(160deg, var(--bg-1), var(--bg-2));
   background-attachment: fixed;
 }
@@ -61,4 +61,8 @@ button {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
+}
+
+a {
+  color: inherit;
 }

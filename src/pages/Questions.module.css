@@ -1,39 +1,3 @@
-.page {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 1.25rem 1rem 1rem;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  width: min(44rem, 100%);
-}
-
-.brand h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
-.logo {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.65rem;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-
 .main {
   flex: 1;
   width: min(44rem, 100%);
@@ -74,7 +38,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--accent-2);
 }
 
 .remaining {
@@ -174,7 +138,7 @@
 .bar span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  background: var(--accent-2);
   transition: width 400ms ease;
 }
 
@@ -203,11 +167,7 @@
   align-items: center;
   gap: 0.6rem;
   border: 0;
-  background: linear-gradient(
-    135deg,
-    var(--accent),
-    color-mix(in srgb, var(--accent), var(--accent-2) 55%)
-  );
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), white 22%));
   color: var(--accent-ink);
   font-weight: 600;
   box-shadow: 0 14px 28px -12px var(--accent);
@@ -253,14 +213,6 @@
   margin: 0 0 0.5rem;
   font-family: var(--font-display);
   font-weight: 500;
-}
-
-.footer {
-  padding: 0.75rem 0;
-  color: var(--ink-soft);
-  font-size: 0.72rem;
-  text-align: center;
-  opacity: 0.8;
 }
 
 @keyframes rise {
@@ -327,4 +279,15 @@
 .secondary:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+.scope,
+.secondary {
+  text-decoration: none;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }

@@ -3,12 +3,11 @@ const KEY = 'questions:session'
 
 export interface SessionState {
   used: string[]
-  selected: string[]
   history: string[]
   cursor: number
 }
 
-const empty = (): SessionState => ({ used: [], selected: [], history: [], cursor: 0 })
+const empty = (): SessionState => ({ used: [], history: [], cursor: 0 })
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
@@ -20,7 +19,6 @@ export function readSession(): SessionState {
     const data = parsed as Record<string, unknown>
     return {
       used: strings(data.used),
-      selected: strings(data.selected),
       history: strings(data.history),
       cursor: typeof data.cursor === 'number' ? data.cursor : 0,
     }

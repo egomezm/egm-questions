@@ -9,7 +9,17 @@ const data = [
   { Id: 3, Question: 'Is space silent?', category: 'space' },
 ]
 
-beforeEach(() => sessionStorage.clear())
+const stubData = () =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve(new Response(JSON.stringify(data)))),
+  )
+const open = (url: string) => window.history.replaceState(null, '', url)
+
+beforeEach(() => {
+  sessionStorage.clear()
+  open('/questions')
+})
 afterEach(() => vi.unstubAllGlobals())
 
 describe('App', () => {
@@ -67,5 +77,35 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: /^next/i }))
     expect(shown()).toBe(second)
     expect(screen.queryByText(/already seen/i)).not.toBeInTheDocument()
+  })
+
+  it('explains the purpose on the landing page', async () => {
+    stubData()
+    open('/')
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/worth talking about/i)
+    expect(screen.getByText(/friendly debate/i, { selector: 'p' })).toBeInTheDocument()
+    expect(await screen.findByText(/3 questions across 2 categories/)).toBeInTheDocument()
+  })
+
+  it('builds a questions link from the selected categories', async () => {
+    stubData()
+    open('/categories')
+    render(<App />)
+    await userEvent.click(await screen.findByRole('button', { name: /space/i }))
+    expect(screen.getByRole('link', { name: /1 selected/i })).toHaveAttribute(
+      'href',
+      '/questions?category=space',
+    )
+  })
+
+  it('opens the linked question and keeps the URL in sync', async () => {
+    stubData()
+    open('/questions?category=food&id=2')
+    render(<App />)
+    expect(await screen.findByText('Is water wet?')).toBeInTheDocument()
+    await waitFor(() => expect(window.location.search).toBe('?category=food&id=2'))
+    await userEvent.click(screen.getByRole('button', { name: /next question/i }))
+    await waitFor(() => expect(window.location.search).toBe('?category=food&id=1'))
   })
 })

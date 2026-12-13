@@ -31,10 +31,21 @@ export function normalizeQuestions(raw: unknown): Question[] {
   return result
 }
 
-export async function loadQuestions(): Promise<Question[]> {
-  const response = await fetch(`${import.meta.env.BASE_URL}questions.json`, { cache: 'no-cache' })
+async function fetchQuestions(): Promise<Question[]> {
+  const response = await fetch(`${import.meta.env.BASE_URL}questions.json`)
   if (!response.ok) throw new Error(`Could not load questions (HTTP ${response.status}).`)
   return normalizeQuestions(await response.json())
+}
+
+// Shared across pages so the file is fetched and parsed once; failures are retried on demand.
+let cached: Promise<Question[]> | null = null
+
+export function loadQuestions(): Promise<Question[]> {
+  cached ??= fetchQuestions().catch((error: unknown) => {
+    cached = null
+    throw error
+  })
+  return cached
 }
 
 export function listCategories(questions: Question[]): CategoryInfo[] {
@@ -46,3 +57,10 @@ export function listCategories(questions: Question[]): CategoryInfo[] {
 }
 
 export const categoryLabel = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1)
+
+export const slugify = (name: string): string =>
+  name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')

@@ -1,14 +1,16 @@
 # Questions
 
-A minimal, front-end-only React + TypeScript app that serves random discussion questions. Built into a static bundle and hosted on GitHub Pages at https://questions.egmzone.com/ (also works under `/egm-questions/`, since asset paths are relative). No backend, accounts, analytics or long-term storage.
+A minimal, front-end-only React + TypeScript app that serves random discussion questions. Built into a static bundle and hosted on GitHub Pages at https://questions.egmzone.com/ (served from the domain root). No backend, accounts, analytics or long-term storage.
 
 ## Features
 
 - Loads questions from `public/questions.json` at runtime (replace or edit the file, no rebuild logic needed)
-- Browse and multi-select categories, with counts and search
+- Three pages with clean URLs (History API, no router dependency): `/` landing page explaining the purpose, `/categories` to browse and multi-select categories (counts, search), and `/questions?category=science&id=123` for a question (both params optional; `category` takes comma-separated slugs, and the address bar always reflects the current question so it can be shared)
+- Logo + favicon set (ICO, PNG, Apple touch icon, web manifest) generated from the supplied logo
+
 - Random question from the selected categories (or everything), preferring unseen ones
 - Session tracking in `sessionStorage` (cleared when the tab closes); when a filter is exhausted the app says so and offers **Start over**
-- Controls: Previous (`←`; revisited questions get a dashed card and an "Already seen" tag), Next question (also `→` or `n`), Change category, Reset used questions
+- Controls: Previous (`←`; revisited questions get a dashed card and an "Already seen" tag), Next question (also `→` or `n`), Change category (opens `/categories`), Reset used questions
 - Current category and "N of M left" indicator, light/dark theme, mobile-friendly, graceful load-error screen
 
 ## questions.json format
@@ -38,7 +40,7 @@ npm run dev
 
 ## Deploy
 
-GitHub Actions (`.github/workflows/ci.yml`) runs format check, lint, tests and build on every push/PR and deploys `dist/` to GitHub Pages from `main` (enable Pages with Source: GitHub Actions).
+The build also emits `404.html` (a copy of `index.html`) so deep links like `/categories` work on GitHub Pages. GitHub Actions (`.github/workflows/ci.yml`) runs format check, lint, tests and build on every push/PR and deploys `dist/` to GitHub Pages from `main` (enable Pages with Source: GitHub Actions).
 
 ## Versioning
 
