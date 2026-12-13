@@ -24,8 +24,9 @@
 
 ## Conventions
 
-- Version: Major.Minor.Patch in `package.json`, shown in the footer (current: 0.4.0)
+- Version: Major.Minor.Patch in `package.json`, shown in the footer (current: 0.5.0)
 - Data lives in `public/questions.json` so it is easy to edit or replace
+- Dataset (v0.5.0): 4,747 questions in 30 subject-based categories, each reviewed for clarity (plain words, one idea, ends with "?") and filed by the subject of the question text; nonsensical template questions were rewritten and duplicates removed
 
 ## Structure
 
